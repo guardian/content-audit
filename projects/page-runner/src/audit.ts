@@ -1,8 +1,7 @@
 import { chromium, devices } from "playwright";
 
-export const auditPage = async (url: string) => {
+export const auditPage = async (url: string, assetDir = "/tmp") => {
   const args = ["--single-process"];
-  const assetDir = "/tmp";
 
   // Setup
   const browser = await chromium.launch({ args });
@@ -32,13 +31,14 @@ export const auditPage = async (url: string) => {
   // Add headers to permit browser timings
   // See https://developer.mozilla.org/en-US/docs/Web/API/PerformanceResourceTiming
   await page.route("**/*", async (route) => {
-    // Fetch original response.
+    if (route.request().isNavigationRequest()) {
+      return route.continue();
+    }
+
     const response = await route.fetch();
 
     await route.fulfill({
-      // Pass all fields from the response.
       response,
-      // Force content type to be html.
       headers: {
         ...response.headers(),
         "Timing-Allow-Origin": "*",
@@ -46,7 +46,12 @@ export const auditPage = async (url: string) => {
     });
   });
 
-  await page.goto(url);
+  const response = await page.goto(url);
+  if (response && !response.ok()) {
+    await context.close();
+    await browser.close();
+    throw new Error(`Page navigation failed: HTTP ${response.status()} ${response.statusText()}`);
+  }
 
   const waitForPageLoad = async (timeoutMs = 10000) =>
     await page.evaluate(async (timeoutMs) => {
@@ -122,7 +127,7 @@ export const auditPage = async (url: string) => {
   await context.close();
   await browser.close();
 
-  const video = await page.video()?.path;
+  const video = await page.video()?.path();
   console.log({ video });
 
   console.log("done");

@@ -6,9 +6,22 @@ Runs [playwright](https://playwright.dev/) in a Docker image.
 
 ## Setup
 
-Run `./scripts/setup.sh` to set up the page-runner project.
+From the page-runner directory, run `./scripts/setup.sh`. It starts local PostgreSQL, writes the local connection settings, installs dependencies (generating the Prisma client), and applies migrations. If a step fails, fix the reported error and rerun the script.
+
+Connect to the local database at `localhost:55432`. PostgreSQL still uses port `5432` inside its container.
 
 ## Running locally
+
+From the page-runner directory, run a browser audit directly (no database needed):
+
+```bash
+npx playwright install chromium  # once per Playwright version
+npm run audit -- 'https://www.theguardian.com/about'
+```
+
+Resource sizes are printed to the terminal. Each local run saves its screenshots and video in a new `audit-output/run-*` folder inside the page-runner directory and prints the full path. Lambda still uses `/tmp`.
+
+Chromium handles page navigation directly. The audit adds timing headers only to subresource responses. If the page itself returns an HTTP error (for example, `403 Forbidden`), the audit reports the status instead of taking screenshots of the error page.
 
 The easiest way to work on code locally is likely to run the tests, which do not require a Docker environment to run. They do require a local database, which you can spin up with `docker compose`:
 

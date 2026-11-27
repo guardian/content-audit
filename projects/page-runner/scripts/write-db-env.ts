@@ -76,7 +76,7 @@ const password =
     ? "contentaudit"
     : await generatePasswordForRemoteStack(stage);
 
-const dbPort = stage === "LOCAL" ? 5432 : 7658;
+const dbPort = stage === "LOCAL" ? 55432 : 7658;
 
 const dbUser = stage === "LOCAL" ? "contentaudit" : "root";
 
