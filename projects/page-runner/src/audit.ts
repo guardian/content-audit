@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { writeFile } from "node:fs/promises";
 import { chromium, devices } from "playwright";
 
 export const auditPage = async (url: string, assetDir = "/tmp") => {
@@ -83,25 +85,26 @@ export const auditPage = async (url: string, assetDir = "/tmp") => {
 
   await new Promise((res) => setTimeout(res, 1000));
 
-  const takePageScreenshot = (pageNo: number): Promise<Buffer> => {
-    const path = `${assetDir}/page-${pageNo}.jpg`;
-    console.log(`Taking screenshot for ${path}`);
-    return page.screenshot({ path, type: "jpeg", quality: 50 });
-  };
-
-  const maxScrollHeight = await page.evaluate(() => document.body.scrollHeight);
   const maxPages = 50;
-  let currentScrollPos = 0;
-  let pageNo = 1;
-  await takePageScreenshot(pageNo);
-  while (currentScrollPos < maxScrollHeight && pageNo < maxPages) {
-    pageNo++;
-    currentScrollPos = await page.evaluate(() => window.scrollY);
-    await page.evaluate(
-      (scrollPos) => window.scrollTo(0, scrollPos + window.innerHeight),
-      currentScrollPos
-    );
-    await takePageScreenshot(pageNo);
+  const seen = new Set<string>();
+  for (let pageNo = 1; pageNo <= maxPages; pageNo++) {
+    if (pageNo > 1) {
+      const moved = await page.evaluate(() => {
+        const before = window.scrollY;
+        window.scrollBy({ top: window.innerHeight, behavior: "instant" });
+        return window.scrollY > before;
+      });
+      if (!moved) break;
+    }
+
+    const image = await page.screenshot({ type: "jpeg", quality: 50 });
+    const hash = createHash("sha256").update(image).digest("hex");
+    if (seen.has(hash)) continue;
+
+    seen.add(hash);
+    const path = `${assetDir}/page-${seen.size}.jpg`;
+    await writeFile(path, image);
+    console.log(`Saved screenshot: ${path}`);
   }
 
   const performanceData = await gatherPerformanceData();

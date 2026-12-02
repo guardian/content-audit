@@ -21,6 +21,8 @@ npm run audit -- 'https://www.theguardian.com/about'
 
 Resource sizes are printed to the terminal. Each local run saves its screenshots and video in a new `audit-output/run-*` folder inside the page-runner directory and prints the full path. Lambda still uses `/tmp`.
 
+The scan stops capturing screenshots when it cannot scroll farther or reaches 50 captures. It saves only the first copy of each byte-identical JPEG within the run; the video is not deduplicated.
+
 Chromium handles page navigation directly. The audit adds timing headers only to subresource responses. If the page itself returns an HTTP error (for example, `403 Forbidden`), the audit reports the status instead of taking screenshots of the error page.
 
 The easiest way to work on code locally is likely to run the tests, which do not require a Docker environment to run. They do require a local database, which you can spin up with `docker compose`:
