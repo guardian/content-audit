@@ -30,8 +30,8 @@ import {
 	DockerImageCode,
 	DockerImageFunction,
 } from 'aws-cdk-lib/aws-lambda';
+import type { CfnDBProxy } from 'aws-cdk-lib/aws-rds';
 import {
-	CfnDBProxy,
 	Credentials,
 	DatabaseInstanceEngine,
 	PostgresEngineVersion,
@@ -180,11 +180,14 @@ export class ContentAudit extends GuStack {
 			requireTLS: true,
 		});
 		const cfnDatabaseProxy = dbProxy.node.defaultChild as CfnDBProxy;
+		if (!cfnDatabaseProxy.vpcSecurityGroupIds) {
+			throw new Error('Database proxy has no VPC security groups');
+		}
 
 		SecurityGroup.fromSecurityGroupId(
 			this,
 			'databaseProxySecurityGroup',
-			Fn.select(0, cfnDatabaseProxy.vpcSecurityGroupIds!),
+			Fn.select(0, cfnDatabaseProxy.vpcSecurityGroupIds),
 		).addIngressRule(
 			Peer.securityGroupId(dbAccessSecurityGroup.securityGroupId),
 			Port.tcp(dbPort),

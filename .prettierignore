@@ -1,0 +1,7 @@
+**/package-lock.json
+**/dist/**
+**/cdk.out/**
+**/audit-output/**
+**/playwright-report/**
+**/test-results/**
+projects/page-runner/prisma/client/

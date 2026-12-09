@@ -1,25 +1,25 @@
 name: Build
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 jobs:
   test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projects/page-runner
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-node@v4
-      with:
-        node-version-file: '.nvmrc'
-    - name: Run tests
-      working-directory: projects/page-runner
-      run: |
-        ./scripts/setup.sh
-        docker compose up -d
-        npm ci
-        npm run migrate
-        npm test
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: '.nvmrc'
+      - run: ./scripts/setup.sh
+      - run: docker compose up -d
+      - run: npm ci
+      - run: npm run migrate
+      - run: npm test
 
   create-and-push-page-runner-image:
     runs-on: ubuntu-24.04-arm
@@ -27,41 +27,41 @@ jobs:
       # Needed to interact with GitHub's OIDC Token endpoint to configure AWS credentials
       id-token: write
     steps:
-    - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-    - uses: actions/setup-node@v4
-      with:
-        node-version: lts/*
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: lts/*
 
-    - name: Configure AWS credentials
-      uses: aws-actions/configure-aws-credentials@v4
-      with:
-        aws-region: eu-west-1
-        role-to-assume: ${{secrets.GU_ECR_ROLE_ARN}}
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        with:
+          aws-region: eu-west-1
+          role-to-assume: ${{secrets.GU_ECR_ROLE_ARN}}
 
-    - name: Set up Docker Buildx
-      uses: docker/setup-buildx-action@v3
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
-    - name: Login to ECR
-      uses: aws-actions/amazon-ecr-login@v2
-      id: ecr-login
-      with:
-        mask-password: "true"
-      continue-on-error: true
+      - name: Login to ECR
+        uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2.2.0
+        id: ecr-login
+        with:
+          mask-password: 'true'
+        continue-on-error: true
 
-    - name: Build and push
-      uses: docker/build-push-action@v5
-      env:
-        REGISTRY: ${{ steps.ecr-login.outputs.registry }}
-        IMAGE_TAG: ${{ github.run_number }}
-      with:
-        context: projects/page-runner
-        platforms: linux/arm64
-        push: true
-        tags: ${{ env.REGISTRY }}/content-audit/page-runner:${{ env.IMAGE_TAG }}
-        cache-from: type=gha
-        cache-to: type=gha,mode=max
-        provenance: false
+      - name: Build and push
+        uses: docker/build-push-action@ca052bb54ab0790a636c9b5f226502c73d547a25 # v5.4.0
+        env:
+          REGISTRY: ${{ steps.ecr-login.outputs.registry }}
+          IMAGE_TAG: ${{ github.run_number }}
+        with:
+          context: projects/page-runner
+          platforms: linux/arm64
+          push: true
+          tags: ${{ env.REGISTRY }}/content-audit/page-runner:${{ env.IMAGE_TAG }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          provenance: false
 
   build-cdk:
     runs-on: ubuntu-latest
@@ -72,14 +72,16 @@ jobs:
       checks: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version-file: ".nvmrc"
-          cache: "npm"
+          node-version-file: '.nvmrc'
+          cache: 'npm'
           cache-dependency-path: cdk/package-lock.json
-      - run: BUILD_NUMBER=${{github.run_number}} npm ci
+      - run: npm ci
         working-directory: cdk
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
       - run: npm test
         working-directory: cdk
       - run: npm run synth
@@ -87,7 +89,7 @@ jobs:
         env:
           BUILD_NUMBER: ${{ github.run_number }}
       - name: Store the built artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: cdk.out
           path: cdk/cdk.out
@@ -104,12 +106,12 @@ jobs:
       pull-requests: write
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           path: artifacts
       - name: Upload to Riff-Raff
-        uses: guardian/actions-riff-raff@v4
+        uses: guardian/actions-riff-raff@eecac3ac4f7a446dd59aaa636163c9ae88baf4a4 # v4.3.6
         with:
           projectName: Content Platforms::content-audit
           configPath: artifacts/cdk.out/riff-raff.yaml

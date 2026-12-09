@@ -1,8 +1,8 @@
 import 'source-map-support/register';
 import { GuRoot } from '@guardian/cdk/lib/constructs/root';
+import { App } from 'aws-cdk-lib';
 import { ContentAudit } from '../lib/content-audit';
 import { ContentAuditInfra } from '../lib/content-audit-infra';
-import { App } from 'aws-cdk-lib';
 
 const app = new GuRoot();
 

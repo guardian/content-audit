@@ -1,14 +1,15 @@
-import { GuStack, GuStackProps } from '@guardian/cdk/lib/constructs/core';
-import { App } from 'aws-cdk-lib';
+import type { GuStackProps } from '@guardian/cdk/lib/constructs/core';
+import { GuStack } from '@guardian/cdk/lib/constructs/core';
+import {
+	GuGithubActionsRole,
+	GuPolicy,
+} from '@guardian/cdk/lib/constructs/iam';
+import type { App } from 'aws-cdk-lib';
 import {
 	Repository,
 	RepositoryEncryption,
 	TagMutability,
 } from 'aws-cdk-lib/aws-ecr';
-import {
-	GuGithubActionsRole,
-	GuPolicy,
-} from '@guardian/cdk/lib/constructs/iam';
 import { Effect, PolicyStatement } from 'aws-cdk-lib/aws-iam';
 import { Key } from 'aws-cdk-lib/aws-kms';
 import { StringParameter } from 'aws-cdk-lib/aws-ssm';
