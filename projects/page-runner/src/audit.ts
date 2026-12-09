@@ -59,7 +59,7 @@ export const auditPage = async (url: string, assetDir = '/tmp') => {
 				if (document.readyState === 'complete') {
 					resolve();
 				}
-				window.addEventListener('load', resolve);
+				window.addEventListener('load', () => resolve());
 				setTimeout(
 					() =>
 						reject(new Error(`Page took longer than ${timeoutMs}ms to load`)),
