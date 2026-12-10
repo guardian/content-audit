@@ -8,7 +8,7 @@ Runs [playwright](https://playwright.dev/) in a Docker image.
 
 Run `./scripts/setup.sh` to set up the page-runner project.
 
-## Running locally
+## Running page-runner locally
 
 The easiest way to work on code locally is likely to run the tests, which do not require a Docker environment to run. They do require a local database, which you can spin up with `docker compose`:
 
