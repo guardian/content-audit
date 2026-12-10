@@ -241,6 +241,7 @@ export class ContentAudit extends GuStack {
 			autoScalingGroupName: dbBastionASGName,
 			instanceType: InstanceType.of(InstanceClass.T4G, InstanceSize.NANO),
 			groupMetrics: [new GroupMetrics(GroupMetric.IN_SERVICE_INSTANCES)],
+			instanceMetricGranularity: '5Minute',
 			allowAllOutbound: false,
 			minimumInstances: 0,
 			maximumInstances: 1,

@@ -12,13 +12,13 @@
 		"diff": "cdk diff --path-metadata false --version-reporting false"
 	},
 	"devDependencies": {
-		"@guardian/cdk": "61.3.2",
-		"@guardian/tsconfig": "^1.0.0",
+		"@guardian/cdk": "67.3.2",
+		"@guardian/tsconfig": "^2.0.0",
 		"@types/jest": "^29.5.14",
 		"@types/node": "22.13.10",
-		"aws-cdk": "2.1005.0",
-		"aws-cdk-lib": "2.185.0",
-		"constructs": "10.4.2",
+		"aws-cdk": "2.1149.0",
+		"aws-cdk-lib": "2.278.0",
+		"constructs": "10.8.1",
 		"jest": "^29.7.0",
 		"source-map-support": "^0.5.20",
 		"ts-jest": "^29.2.6",
