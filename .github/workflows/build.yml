@@ -96,7 +96,6 @@ jobs:
 
   upload-to-riffraff:
     needs:
-      - create-and-push-page-runner-image
       - build-cdk
       - test
     permissions:
