@@ -1,0 +1,16 @@
+{
+	"name": "content-audit",
+	"private": true,
+	"scripts": {
+		"lint": "eslint .",
+		"lint:fix": "eslint . --fix",
+		"format:check": "prettier --check .",
+		"format": "prettier --write ."
+	},
+	"devDependencies": {
+		"@guardian/eslint-config": "16.0.0",
+		"@guardian/prettier": "11.0.0",
+		"eslint": "9.39.5",
+		"prettier": "3.10.1"
+	}
+}
