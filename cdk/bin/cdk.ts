@@ -31,6 +31,6 @@ new ContentAuditInfra(app, 'ContentAuditInfra-euwest-1-INFRA', {
 	app: 'content-audit-infra',
 	stack: 'content-api',
 	stage: 'INFRA',
-	riffRaffProjectName: 'Content Platforms::content-audit-infra',
+	riffRaffProjectName: 'content-platforms::content-audit-infra',
 	env: { region: 'eu-west-1' },
 });

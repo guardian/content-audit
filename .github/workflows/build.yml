@@ -111,7 +111,7 @@ jobs:
       - name: Upload to Riff-Raff
         uses: guardian/actions-riff-raff@eecac3ac4f7a446dd59aaa636163c9ae88baf4a4 # v4.3.6
         with:
-          projectName: Content Platforms::content-audit
+          projectName: content-platforms::content-audit
           configPath: artifacts/cdk.out/riff-raff.yaml
           roleArn: ${{ secrets.GU_RIFF_RAFF_ROLE_ARN }}
           githubToken: ${{ secrets.GITHUB_TOKEN }}
@@ -124,10 +124,10 @@ jobs:
       - name: Upload INFRA to Riff-Raff
         uses: guardian/actions-riff-raff@eecac3ac4f7a446dd59aaa636163c9ae88baf4a4 # v4.3.6
         with:
-          projectName: Content Platforms::content-audit-infra
-          configPath: artifacts/cdk.out/Content Platforms::content-audit-infra/riff-raff.yaml
+          projectName: content-platforms::content-audit-infra
+          configPath: artifacts/cdk.out/content-platforms::content-audit-infra/riff-raff.yaml
           roleArn: ${{ secrets.GU_RIFF_RAFF_ROLE_ARN }}
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           contentDirectories: |
             cdk.out:
-              - artifacts/cdk.out/Content Platforms::content-audit-infra/ContentAuditInfra-euwest-1-INFRA.template.json
+              - artifacts/cdk.out/content-platforms::content-audit-infra/ContentAuditInfra-euwest-1-INFRA.template.json
