@@ -130,4 +130,4 @@ jobs:
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           contentDirectories: |
             cdk.out:
-              - artifacts/cdk.out/content-audit-infra/ContentAuditInfra-euwest-1-INFRA.template.json
+              - artifacts/cdk.out/ContentAuditInfra-euwest-1-INFRA.template.json
