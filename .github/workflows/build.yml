@@ -11,8 +11,8 @@ jobs:
       run:
         working-directory: projects/page-runner
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
       - run: ./scripts/setup.sh
@@ -27,29 +27,29 @@ jobs:
       # Needed to interact with GitHub's OIDC Token endpoint to configure AWS credentials
       id-token: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: lts/*
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           aws-region: eu-west-1
           role-to-assume: ${{secrets.GU_ECR_ROLE_ARN}}
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Login to ECR
-        uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2.2.0
+        uses: aws-actions/amazon-ecr-login@4e2d8e39d7a39068ab482ed3757ebcfbe06f5e47 # v2.2.1
         id: ecr-login
         with:
           mask-password: 'true'
 
       - name: Build and push
-        uses: docker/build-push-action@ca052bb54ab0790a636c9b5f226502c73d547a25 # v5.4.0
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         env:
           REGISTRY: ${{ steps.ecr-login.outputs.registry }}
           IMAGE_TAG: ${{ github.run_number }}
@@ -71,8 +71,8 @@ jobs:
       checks: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
@@ -88,7 +88,7 @@ jobs:
         env:
           BUILD_NUMBER: ${{ github.run_number }}
       - name: Store the built artifacts
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cdk.out
           path: cdk/cdk.out
@@ -104,12 +104,12 @@ jobs:
       pull-requests: write
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: artifacts
       - name: Upload to Riff-Raff
-        uses: guardian/actions-riff-raff@eecac3ac4f7a446dd59aaa636163c9ae88baf4a4 # v4.3.6
+        uses: guardian/actions-riff-raff@7db4b72a5d53eae74cf3699f3e67fd085d3ba8c7 # v4.3.8
         with:
           projectName: content-platforms::content-audit
           configPath: artifacts/cdk.out/riff-raff.yaml
@@ -120,14 +120,14 @@ jobs:
               - artifacts/cdk.out/ContentAudit-euwest-1-CODE.template.json
               - artifacts/cdk.out/ContentAudit-euwest-1-PROD.template.json
             content-audit:
-              - cdk/startup.sh
+              - artifacts/cdk.out/startup.sh
       - name: Upload INFRA to Riff-Raff
-        uses: guardian/actions-riff-raff@eecac3ac4f7a446dd59aaa636163c9ae88baf4a4 # v4.3.6
+        uses: guardian/actions-riff-raff@7db4b72a5d53eae74cf3699f3e67fd085d3ba8c7 # v4.3.8
         with:
           projectName: content-platforms::content-audit-infra
-          configPath: artifacts/cdk.out/content-platforms::content-audit-infra/riff-raff.yaml
+          configPath: artifacts/cdk.out/content-platforms//content-audit-infra/riff-raff.yaml
           roleArn: ${{ secrets.GU_RIFF_RAFF_ROLE_ARN }}
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           contentDirectories: |
             cdk.out:
-              - artifacts/cdk.out/content-platforms::content-audit-infra/ContentAuditInfra-euwest-1-INFRA.template.json
+              - artifacts/cdk.out/ContentAuditInfra-euwest-1-INFRA.template.json
