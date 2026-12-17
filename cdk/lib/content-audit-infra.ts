@@ -24,7 +24,7 @@ export class ContentAuditInfra extends GuStack {
 		const encryptionKey = new Key(this, 'PageRunnerKey');
 
 		const ecrRepo = new Repository(this, 'PageRunnerRepository', {
-			repositoryName: `${this.app}/page-runner`,
+			repositoryName: 'content-audit/page-runner',
 			encryption: RepositoryEncryption.KMS,
 			encryptionKey,
 			imageTagMutability: TagMutability.IMMUTABLE,
