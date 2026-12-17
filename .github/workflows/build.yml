@@ -120,7 +120,7 @@ jobs:
               - artifacts/cdk.out/ContentAudit-euwest-1-CODE.template.json
               - artifacts/cdk.out/ContentAudit-euwest-1-PROD.template.json
             content-audit:
-              - artifacts/cdk.out/startup.sh
+              - cdk/startup.sh
       - name: Upload INFRA to Riff-Raff
         uses: guardian/actions-riff-raff@7db4b72a5d53eae74cf3699f3e67fd085d3ba8c7 # v4.3.8
         with:
