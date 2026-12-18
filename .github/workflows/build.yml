@@ -126,6 +126,7 @@ jobs:
         with:
           projectName: content-platforms::content-audit-infra
           configPath: artifacts/cdk.out/content-audit-infra/riff-raff.yaml
+          commentingStage: INFRA
           roleArn: ${{ secrets.GU_RIFF_RAFF_ROLE_ARN }}
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           contentDirectories: |
