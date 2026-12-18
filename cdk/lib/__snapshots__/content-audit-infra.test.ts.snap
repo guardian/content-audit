@@ -64,6 +64,9 @@ exports[`The ContentAudit stack matches the snapshot 1`] = `
             {
               "Action": "sts:AssumeRoleWithWebIdentity",
               "Condition": {
+                "StringEquals": {
+                  "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+                },
                 "StringLike": {
                   "token.actions.githubusercontent.com:sub": "repo:guardian@164318/content-audit@959946613:*",
                 },
